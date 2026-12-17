@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import { perfumes, formatNPR } from "@/lib/perfumes";
 import { perfumeImages, storyBackground } from "@/lib/perfume-assets";
 import { useCart } from "@/lib/cart";
-import { store, enquiryUrl } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `${store.name} — The after-dark collection` },
+      { title: "Your product — The after-dark collection" },
       { name: "description", content: "A presence that lingers. Five original fragrances displayed in an after-dark boutique gallery." },
-      { property: "og:title", content: `${store.name} — The after-dark collection` },
+      { property: "og:title", content: "Your product — The after-dark collection" },
       { property: "og:description", content: "Five expressions. One lasting impression." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -82,7 +81,7 @@ function Header({ count, onBag, onHome }: { count: number; onBag: () => void; on
   return (
     <header className="boutique-header">
       <a href="#top" onClick={onHome} className="min-w-0 truncate font-serif text-2xl tracking-wide">
-        {store.name}
+        Your product
       </a>
       <nav className="flex shrink-0 items-center gap-5 text-xs uppercase tracking-[0.2em] text-muted-foreground md:gap-8">
         <a href="#collection" onClick={onHome} className="hidden py-2 transition-colors hover:text-foreground sm:inline">Collection</a>
@@ -98,9 +97,9 @@ function BagButton({ count, onClick }: { count: number; onClick: () => void }) {
     <Button variant="ghost"
       onClick={onClick}
       className="flex min-h-11 items-center gap-2 border border-border px-4 text-xs uppercase tracking-[0.2em] text-foreground transition-colors hover:bg-accent focus-visible:bg-accent"
-      aria-label={`Open selection, ${count} items`}
+      aria-label={`Open bag, ${count} items`}
     >
-      Selection
+      Bag
       <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count}</span>
     </Button>
   );
@@ -169,27 +168,25 @@ function Footer() {
   return (
     <footer className="boutique-footer">
       <div className="footer-topline">
-        <span className="footer-boutique">{store.name}</span>
+        <span className="footer-boutique">Your product</span>
         <nav aria-label="Footer"><a href="#collection">Collection</a><a href="#story">Our story</a><a href="#top">Back to top ↑</a></nav>
       </div>
       <div className="footer-credit-stage">
         <p ref={creditRef} className="auren-credit">
-          <span className="auren-byline">{store.credit}</span>
+          <span className="auren-byline">Designed by</span>
+          <span className="auren-name">AUREN</span>
         </p>
       </div>
-      <div className="footer-baseline"><span>{enquiryUrl("Hello, I would like to enquire about your fragrances.") ? <a href={enquiryUrl("Hello, I would like to enquire about your fragrances.")!}>Contact the boutique</a> : "Showroom preview"}</span><span>Design that leaves an impression.</span></div>
+      <div className="footer-baseline"><span>Concept fragrance boutique</span><span>Design that leaves an impression.</span></div>
     </footer>
   );
 }
 
 function Bag({ open, onClose, cart }: { open: boolean; onClose: () => void; cart: ReturnType<typeof useCart> }) {
-  const [notice, setNotice] = useState("");
-  const message = ["Hello, I would like to enquire about these fragrances:", ...cart.items.map(it => { const p = perfumes.find(x => x.id === it.id); return p ? `${p.name} — ${it.size} ml × ${it.qty}: ${formatNPR(p.prices[it.size] * it.qty)}` : ""; }), `Indicative subtotal: ${formatNPR(cart.subtotal)}`, "Please confirm availability, delivery and final price."].join("\n");
-  const url = enquiryUrl(message);
-  const copy = async () => { try { await navigator.clipboard.writeText(message); setNotice("Enquiry copied. You can share it with the seller."); } catch { setNotice("Copy unavailable. Select the enquiry text below."); } };
+  const [notice, setNotice] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!open) { setNotice(""); return; }
+    if (!open) { setNotice(false); return; }
     closeRef.current?.focus();
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -197,20 +194,20 @@ function Bag({ open, onClose, cart }: { open: boolean; onClose: () => void; cart
   }, [open, onClose]);
 
   return (
-    <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} {...(open ? { "data-bag-open": "" } : {})} aria-hidden={!open} inert={!open}>
+    <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} {...(open ? { "data-bag-open": "" } : {})} aria-hidden={!open}>
       <div onClick={onClose} className={`absolute inset-0 bg-overlay transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`} />
       <aside
-        role="dialog" aria-modal="true" aria-label="Fragrance selection"
+        role="dialog" aria-modal="true" aria-label="Shopping bag"
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-border bg-card transition-transform duration-500 ease-[var(--ease-lux)] ${open ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex items-center justify-between border-b border-border p-6">
-          <h2 className="font-serif text-3xl">Your selection</h2>
+          <h2 className="font-serif text-3xl">Your bag</h2>
           <Button variant="ghost" ref={closeRef} onClick={onClose} tabIndex={open ? 0 : -1} className="min-h-11 text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground">Close</Button>
         </div>
         <div className="flex-1 overflow-y-auto p-6">
           {cart.items.length === 0 ? (
             <div className="py-20 text-center">
-              <p className="font-serif text-2xl">Your selection is empty.</p>
+              <p className="font-serif text-2xl">Your bag is empty.</p>
               <p className="mt-2 text-sm text-muted-foreground">Discover the after-dark collection.</p>
             </div>
           ) : (
@@ -248,14 +245,17 @@ function Bag({ open, onClose, cart }: { open: boolean; onClose: () => void; cart
         {cart.items.length > 0 && (
           <div className="border-t border-border p-6">
             <div className="flex justify-between">
-              <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Indicative subtotal</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Subtotal</span>
               <span className="font-serif text-2xl">{formatNPR(cart.subtotal)}</span>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">Availability, delivery and final prices are confirmed by the seller. No payment or order is placed here.</p>
-            {url ? <a href={url} target={url.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center bg-primary px-3 text-sm uppercase tracking-widest text-primary-foreground">Send enquiry</a> : <p className="mt-4 text-sm text-muted-foreground">Showroom preview — seller contact is not configured.</p>}
-            <Button variant="outline" onClick={copy} className="mt-3 w-full">Copy enquiry</Button>
-            <details className="mt-3 text-xs"><summary>View enquiry text</summary><textarea readOnly value={message} aria-label="Enquiry text" className="mt-2 w-full border border-border bg-card p-2" rows={5}/></details>
-            {notice && <p role="status" className="mt-3 text-sm">{notice}</p>}
+            <Button variant="ghost" tabIndex={open ? 0 : -1} onClick={() => setNotice(true)} className="mt-5 min-h-12 w-full bg-primary text-sm uppercase tracking-[0.25em] text-primary-foreground transition-opacity hover:opacity-90">
+              Checkout
+            </Button>
+            {notice && (
+              <p role="status" className="mt-4 border border-border p-4 text-sm leading-relaxed text-muted-foreground">
+                <strong className="text-foreground">Demo store.</strong> Ordering and payments are not connected, so no order has been placed and nothing has been charged.
+              </p>
+            )}
           </div>
         )}
       </aside>

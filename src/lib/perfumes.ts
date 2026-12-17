@@ -1,4 +1,3 @@
-import { store } from "./store";
 export type Size = "50" | "100";
 
 export type Perfume = {
@@ -65,4 +64,4 @@ export const perfumes: Perfume[] = [
   },
 ];
 
-export const formatNPR = (n: number) => `${store.currency} ${n.toLocaleString("en-US")}`;
+export const formatNPR = (n: number) => `NPR ${n.toLocaleString("en-US")}`;
