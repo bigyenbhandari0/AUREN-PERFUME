@@ -264,7 +264,7 @@ export function PerfumeScene({ onAdd, homeSignal }: Props) {
               </div>
               <span className="font-serif text-xl whitespace-nowrap">{formatNPR(p.prices[size])}</span>
             </div>
-            <Button className="detail-add rounded-none" onClick={() => onAdd(p.id, size)}>Add to selection</Button>
+            <Button className="detail-add rounded-none" onClick={() => onAdd(p.id, size)}>Add to bag</Button>
             <div className="detail-navigation">
               <Button ref={back} variant="ghost" className="back-control" onClick={close}><ArrowLeft /> Back to collection</Button>
               <div className="flex gap-2"><Button variant="outline" size="icon" title="Previous perfume" aria-label="Previous perfume" onClick={() => navigate(-1)}><ChevronLeft /></Button><Button variant="outline" size="icon" title="Next perfume" aria-label="Next perfume" onClick={() => navigate(1)}><ChevronRight /></Button></div>
