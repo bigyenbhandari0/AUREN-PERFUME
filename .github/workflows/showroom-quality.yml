@@ -1,0 +1,24 @@
+name: Showroom quality
+
+on:
+  push:
+    branches: [auren-showroom-v2-tested]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact commit
+        uses: actions/checkout@v4
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Run unit and existing gallery tests
+        run: bun run test
+      - name: Typecheck
+        run: bunx tsc --noEmit
+      - name: Build production bundle
+        run: bun run build
